@@ -11,7 +11,7 @@ CLAUDE_MODEL = "claude-sonnet-4-6"
 GROK_MODEL = "grok-3"
 GROK_BASE_URL = "https://api.x.ai/v1"
 
-VALID_PROVIDERS = ("enmaas", "gemini", "claude", "grok", "ollama")
+VALID_PROVIDERS = ("enmaas", "gemini", "claude", "grok", "ollama", "vertex")
 
 
 def complete(prompt: str) -> str:
@@ -64,6 +64,25 @@ def _complete_gemini(prompt: str) -> str:
     return (response.text or "").strip()
 
 
+def _complete_vertex(prompt: str) -> str:
+    project = os.environ.get("GOOGLE_CLOUD_PROJECT")
+    if not project:
+        raise RuntimeError(
+            "AI_PROVIDER=vertex but GOOGLE_CLOUD_PROJECT is not set "
+            "(auth uses gcloud ADC: gcloud auth application-default login)"
+        )
+    client = genai.Client(
+        vertexai=True,
+        project=project,
+        location=os.environ.get("GOOGLE_CLOUD_LOCATION", "us-central1"),
+    )
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=prompt,
+    )
+    return (response.text or "").strip()
+
+
 def _complete_claude(prompt: str) -> str:
     api_key = os.environ.get("ANTHROPIC_API_KEY")
     if not api_key:
@@ -102,6 +121,7 @@ def _complete_ollama(prompt: str) -> str:
 _PROVIDERS = {
     "enmaas": _complete_enmaas,
     "gemini": _complete_gemini,
+    "vertex": _complete_vertex,
     "claude": _complete_claude,
     "grok": _complete_grok,
     "ollama": _complete_ollama,

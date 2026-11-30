@@ -198,3 +198,42 @@ def test_ai_provider_missing_key_raises(monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     with pytest.raises(RuntimeError, match="ANTHROPIC_API_KEY"):
         llm.complete("hi")
+
+
+def test_ai_provider_vertex(monkeypatch):
+    monkeypatch.setenv("AI_PROVIDER", "vertex")
+    monkeypatch.setenv("GOOGLE_CLOUD_PROJECT", "proj")
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("ENMAAS_KEY", raising=False)
+    monkeypatch.delenv("GOOGLE_CLOUD_LOCATION", raising=False)
+    built = []
+
+    class FakeModels:
+        def generate_content(self, **kwargs):
+            self.gen_kwargs = kwargs
+            return types.SimpleNamespace(text=" out ")
+
+    class FakeClient:
+        def __init__(self, **kwargs):
+            self.init_kwargs = kwargs
+            built.append(self)
+            self.models = FakeModels()
+
+    monkeypatch.setattr(llm.genai, "Client", FakeClient)
+
+    assert llm.complete("hi") == "out"
+    assert built[0].init_kwargs == {
+        "vertexai": True,
+        "project": "proj",
+        "location": "us-central1",
+    }
+    assert built[0].models.gen_kwargs == {"model": "gemini-2.5-flash", "contents": "hi"}
+
+
+def test_ai_provider_vertex_missing_project_raises(monkeypatch):
+    monkeypatch.setenv("AI_PROVIDER", "vertex")
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("ENMAAS_KEY", raising=False)
+    monkeypatch.delenv("GOOGLE_CLOUD_PROJECT", raising=False)
+    with pytest.raises(RuntimeError, match="GOOGLE_CLOUD_PROJECT"):
+        llm.complete("hi")
