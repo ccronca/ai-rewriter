@@ -116,10 +116,20 @@ def test_validator_llm_callable_enmaas(monkeypatch):
 
 def test_validator_llm_callable_gemini(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "g")
+    monkeypatch.delenv("ENMAAS_KEY", raising=False)
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.delenv("OPENAI_API_BASE", raising=False)
     assert _validator_llm_callable() == "gemini/gemini-2.5-flash"
     assert "OPENAI_API_KEY" not in os.environ
+
+
+def test_validator_llm_callable_prefers_enmaas_when_both_keys_set(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "g")
+    monkeypatch.setenv("ENMAAS_KEY", "k")
+    monkeypatch.setenv("ENMAAS_BASE_URL", "https://gw.example/v1")
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.delenv("OPENAI_API_BASE", raising=False)
+    assert _validator_llm_callable() == "openai/rits/zai-org/glm-5-3"
 
 
 def test_guard_disabled_without_any_key(monkeypatch, caplog):
@@ -128,7 +138,7 @@ def test_guard_disabled_without_any_key(monkeypatch, caplog):
     monkeypatch.delenv("ENMAAS_KEY", raising=False)
     with caplog.at_level(logging.WARNING):
         assert _create_input_guard() is None
-    assert "KeyError" in caplog.text
+    assert "RuntimeError" in caplog.text
     assert "ENMAAS_KEY" in caplog.text
 
 
