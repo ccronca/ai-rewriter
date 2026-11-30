@@ -67,6 +67,15 @@ ENABLE_RELOAD=false  # Set to true for development mode (auto-reload on code cha
 
 Secrets (`ENMAAS_KEY`, `ENMAAS_BASE_URL`, `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, `XAI_API_KEY`) come from the environment — never put them in `.env`. `run.sh` sources `$XDG_RUNTIME_DIR/dotfiles-secrets.env` (a tmpfs secrets cache) when present; exported env vars or a systemd `EnvironmentFile=` work too.
 
+**Setting up the secrets cache** (optional, Linux + systemd): encrypt each secret once with `systemd-creds`, then let a login service decrypt them all into the tmpfs cache:
+
+```bash
+mkdir -p ~/.config/creds.d
+printf '%s' 'your-enmaas-key' | systemd-creds encrypt --user - ~/.config/creds.d/ENMAAS_KEY.cred
+```
+
+See [ccronca/dotfiles](https://github.com/ccronca/dotfiles/tree/rh/systemd/user) for the reference implementation (`dotfiles-secrets.service` + `build-secrets-cache.sh`, which decrypts every `~/.config/creds.d/*.cred` into `$XDG_RUNTIME_DIR/dotfiles-secrets.env` at login).
+
 Other providers: set `AI_PROVIDER` plus its config — `vertex` (`GOOGLE_CLOUD_PROJECT`, ADC auth), `claude` (`ANTHROPIC_API_KEY`), `grok` (`XAI_API_KEY`), or `ollama` (`OLLAMA_BASE_URL`, `OLLAMA_MODEL`, local).
 
 4. Install dependencies with uv:
