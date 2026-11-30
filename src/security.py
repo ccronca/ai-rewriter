@@ -50,15 +50,18 @@ def _validator_llm_callable() -> str:
     """
     Pick the litellm model string for the UnusualPrompt validator.
 
-    Gemini when GEMINI_API_KEY is set; otherwise EnMaaS, pointing litellm
-    at the gateway via OPENAI_API_KEY/OPENAI_API_BASE (force-set: a stale
-    user OPENAI_* would misroute litellm).
+    EnMaaS when ENMAAS_KEY is set (matching the default provider in
+    src/llm.py); otherwise Gemini. EnMaaS points litellm at the gateway
+    via OPENAI_API_KEY/OPENAI_API_BASE (force-set: a stale user OPENAI_*
+    would misroute litellm).
     """
+    if os.environ.get("ENMAAS_KEY"):
+        os.environ["OPENAI_API_KEY"] = os.environ["ENMAAS_KEY"]
+        os.environ["OPENAI_API_BASE"] = os.environ["ENMAAS_BASE_URL"]
+        return "openai/rits/zai-org/glm-5-3"
     if os.environ.get("GEMINI_API_KEY"):
         return "gemini/gemini-2.5-flash"
-    os.environ["OPENAI_API_KEY"] = os.environ["ENMAAS_KEY"]
-    os.environ["OPENAI_API_BASE"] = os.environ["ENMAAS_BASE_URL"]
-    return "openai/rits/zai-org/glm-5-3"
+    raise RuntimeError("No LLM provider configured: set ENMAAS_KEY or GEMINI_API_KEY")
 
 
 def _create_input_guard():
