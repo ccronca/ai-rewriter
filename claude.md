@@ -97,10 +97,13 @@ ai-rewriter/
 - `ENMAAS_KEY` - Default provider. EnMaaS (Red Hat AI gateway) API key
 - `ENMAAS_BASE_URL` - Required with `ENMAAS_KEY`. EnMaaS gateway base URL
 - `GEMINI_API_KEY` - Optional. Google Gemini API key; fallback when `ENMAAS_KEY` is not set
-- `AI_PROVIDER` - Optional. Explicit provider: `enmaas` (default), `gemini`, `claude`, `grok`, `ollama`. Overrides key-based selection
+- `AI_PROVIDER` - Optional. Explicit provider: `enmaas` (default), `gemini`, `vertex`, `claude`, `grok`, `ollama`. Overrides key-based selection
+- `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION` - For `AI_PROVIDER=vertex` (ADC auth; location defaults to `us-central1`)
 - `ANTHROPIC_API_KEY` - Required when `AI_PROVIDER=claude`
 - `XAI_API_KEY` - Required when `AI_PROVIDER=grok`
 - `OLLAMA_BASE_URL`, `OLLAMA_MODEL` - For `AI_PROVIDER=ollama` (defaults: `http://localhost:11434`, `llama3`)
+
+Secrets come from the environment, never from the repo `.env`: `run.sh` sources `$XDG_RUNTIME_DIR/dotfiles-secrets.env` (tmpfs cache decrypted at login from `~/.config/creds.d`) when present.
 - `PORT` - Optional. Server port (default: 8787)
 
 ## API Design
