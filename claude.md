@@ -96,7 +96,11 @@ ai-rewriter/
 
 - `ENMAAS_KEY` - Default provider. EnMaaS (Red Hat AI gateway) API key
 - `ENMAAS_BASE_URL` - Required with `ENMAAS_KEY`. EnMaaS gateway base URL
-- `GEMINI_API_KEY` - Optional. Google Gemini API key; takes precedence over EnMaaS when set
+- `GEMINI_API_KEY` - Optional. Google Gemini API key; fallback when `ENMAAS_KEY` is not set
+- `AI_PROVIDER` - Optional. Explicit provider: `enmaas` (default), `gemini`, `claude`, `grok`, `ollama`. Overrides key-based selection
+- `ANTHROPIC_API_KEY` - Required when `AI_PROVIDER=claude`
+- `XAI_API_KEY` - Required when `AI_PROVIDER=grok`
+- `OLLAMA_BASE_URL`, `OLLAMA_MODEL` - For `AI_PROVIDER=ollama` (defaults: `http://localhost:11434`, `llama3`)
 - `PORT` - Optional. Server port (default: 8787)
 
 ## API Design

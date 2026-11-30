@@ -62,10 +62,13 @@ Edit `.env`:
 ```bash
 ENMAAS_KEY=your_actual_enmaas_key_here
 ENMAAS_BASE_URL=your_enmaas_base_url_here  # Required with ENMAAS_KEY
-# GEMINI_API_KEY=your_gemini_key_here  # Optional: use Gemini instead of EnMaaS
+# GEMINI_API_KEY=your_gemini_key_here  # Optional: fallback when ENMAAS_KEY is not set
+# AI_PROVIDER=enmaas  # Optional: enmaas (default), gemini, claude, grok, ollama
 PORT=8787  # Optional, defaults to 8787
 ENABLE_RELOAD=false  # Set to true for development mode (auto-reload on code changes)
 ```
+
+Other providers: set `AI_PROVIDER` plus its key — `claude` (`ANTHROPIC_API_KEY`), `grok` (`XAI_API_KEY`), or `ollama` (`OLLAMA_BASE_URL`, `OLLAMA_MODEL`, local).
 
 4. Install dependencies with uv:
 
