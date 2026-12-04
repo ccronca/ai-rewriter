@@ -39,7 +39,11 @@ def test_enmaas_used_when_no_gemini_key(monkeypatch):
     assert llm.complete("hi") == "out"
 
     client = built[0]
-    assert client.init_kwargs == {"base_url": "https://gw.example/v1", "api_key": "k"}
+    assert client.init_kwargs == {
+        "base_url": "https://gw.example/v1",
+        "api_key": "k",
+        "max_retries": 3,
+    }
     assert client.create_kwargs["model"] == "rits/zai-org/glm-5-3"
     assert client.create_kwargs["messages"] == [{"role": "user", "content": "hi"}]
 
@@ -61,7 +65,11 @@ def test_enmaas_used_when_both_keys_set(monkeypatch):
     monkeypatch.setattr(llm.genai, "Client", NeverClient)
 
     assert llm.complete("hi") == "out"
-    assert built[0].init_kwargs == {"base_url": "https://gw.example/v1", "api_key": "k"}
+    assert built[0].init_kwargs == {
+        "base_url": "https://gw.example/v1",
+        "api_key": "k",
+        "max_retries": 3,
+    }
 
 
 def test_ai_provider_gemini_explicit(monkeypatch):
