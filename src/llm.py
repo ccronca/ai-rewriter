@@ -44,7 +44,8 @@ def _complete_enmaas(prompt: str) -> str:
             "EnMaaS selected (ENMAAS_KEY is set) but ENMAAS_BASE_URL is not configured"
         )
     # shortcut: client built per call, fine at clipboard-rewrite volume; cache if this serves concurrent traffic
-    client = OpenAI(base_url=base_url, api_key=api_key)
+    # gateway intermittently drops TLS handshakes; extra connect retries keep requests under the client's 30s cap
+    client = OpenAI(base_url=base_url, api_key=api_key, max_retries=3)
     response = client.chat.completions.create(
         model=ENMAAS_MODEL,
         messages=[{"role": "user", "content": prompt}],
