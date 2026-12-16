@@ -233,13 +233,13 @@ When you press the hotkey, you'll see:
 ### Customization
 
 To use different rewriting modes, edit `scripts/rewrite_hotkey.sh` and change the `mode` parameter.
-See `claude.md` for available modes and customization options.
+See `AGENTS.md` for available modes and customization options.
 
 ---
 
 ## Development
 
-For development guidelines, API documentation, and customization options, see `claude.md`.
+For development guidelines, API documentation, and customization options, see `AGENTS.md`.
 
 ### Pre-commit Hooks
 

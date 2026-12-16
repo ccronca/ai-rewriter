@@ -26,12 +26,12 @@ All prompts should target **B2-level English** (upper-intermediate) as defined b
 
 The application supports multiple modes optimized for different communication contexts:
 
-- **default** - Conversational workplace tone, professional but not formal
-- **formal** - Formal professional English for management/official communication
-- **short** - Concise messages with minimum words, maximum clarity
-- **friendly** - Casual, team-oriented tone for daily Slack communication
+- **default** - Full Slack voice: casual and direct, first person, contractions, like talking to a colleague
+- **formal** - Polite and professional for management/official communication, still not corporate
+- **short** - Full Slack voice at minimum length: as few words as possible, maximum clarity
+- **friendly** - Full Slack voice for daily team communication
 
-All modes maintain B2-level English standards while adjusting tone appropriately.
+All modes share the same mechanical voice rules and keep all facts, names, numbers and links from the original message. The voice comes from the user's writing voice in `dotfiles/opencode/AGENTS.md`; when it changes there, update the `_voice` and `_slack` blocks in `src/prompts.py` to match.
 
 ## Prompt Engineering Guidelines
 
@@ -43,6 +43,8 @@ When modifying prompts in `src/prompts.py`:
 4. **Focus on workplace communication** - prompts should optimize for Slack/team messaging
 5. **Grammar correction** - always include instruction to fix grammar errors
 6. **Preserve meaning** - instruct the AI to keep original intent
+7. **Follow the user's writing voice** - short sentences, one idea per sentence; simple B1/B2 words; no filler phrases; never the words: leverage, utilize, facilitate, comprehensive, robust, streamline, granular, holistic; no em dashes, en dashes or hyphens as punctuation (use a comma, a period, a colon or parentheses)
+8. **Preserve content** - instruct the AI to keep all facts, names, numbers and links from the original message
 
 ## Code Style Guidelines
 
@@ -84,10 +86,8 @@ ai-rewriter/
 │   ├── main.py       # FastAPI application
 │   └── prompts.py    # AI prompt templates
 ├── scripts/          # Utility scripts
-│   ├── run.sh       # Development server launcher
-│   ├── rewrite_hotkey.sh  # Hotkey integration script
-│   ├── rewrite.py   # Legacy standalone script
-│   └── list_models.py     # Gemini model listing utility
+│   ├── run.sh             # Development server launcher
+│   └── rewrite_hotkey.sh  # Hotkey integration script
 ├── .env.example     # Environment configuration template
 └── pyproject.toml   # Python project metadata
 ```
