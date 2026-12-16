@@ -19,6 +19,8 @@ from pydantic import BaseModel, field_validator
 
 logger = logging.getLogger(__name__)
 
+ALLOWED_MODES = ["default", "formal", "short", "friendly"]
+
 
 class RewriteRequest(BaseModel):
     """Validated request model with security checks."""
@@ -40,8 +42,7 @@ class RewriteRequest(BaseModel):
     @classmethod
     def validate_mode(cls, v: str) -> str:
         """Validate mode is allowed."""
-        allowed_modes = ["default", "formal", "short", "friendly", "claude-prompt"]
-        if v not in allowed_modes:
+        if v not in ALLOWED_MODES:
             raise ValueError(f"Invalid mode: {v}")
         return v
 

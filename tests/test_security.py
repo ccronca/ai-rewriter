@@ -10,7 +10,9 @@ import types
 import logging
 import os
 import pytest
+from src.prompts import mode_prompts
 from src.security import (
+    ALLOWED_MODES,
     validate_input,
     RewriteRequest,
     _validator_llm_callable,
@@ -98,9 +100,13 @@ class TestModeValidation:
             RewriteRequest(text="Hello", mode="invalid")
 
     def test_allows_valid_modes(self):
-        for mode in ["default", "formal", "short", "friendly", "claude-prompt"]:
+        for mode in ["default", "formal", "short", "friendly"]:
             req = RewriteRequest(text="Test", mode=mode)
             assert req.mode == mode
+
+    def test_allowed_modes_match_prompts(self):
+        """security.py and prompts.py mode lists must not drift."""
+        assert set(ALLOWED_MODES) == set(mode_prompts)
 
 
 def test_validator_llm_callable_enmaas(monkeypatch):
